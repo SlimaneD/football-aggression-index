@@ -27,6 +27,7 @@ dependencies:
   - pytorch
   - numpy
   - pandas
+  - pyarrow
   - scikit-learn
   - matplotlib
   - plotly
@@ -36,3 +37,5 @@ dependencies:
   - pip:
     - kloppy
     - mplsoccer
+    - statsmodels
+    - scienceplots

@@ -3,7 +3,7 @@
 [![Launch Binder](https://mybinder.org/badge_logo.svg)](https://mybinder.org/v2/gh/SlimaneD/football-aggression-index/master?labpath=territorial_behavior_in_football.ipynb)
 [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/SlimaneD/football-aggression-index/blob/master/territorial_behavior_in_football.ipynb)
 
-An investigation of territorial behavior and pressing aggression in football (soccer), grounded in evolutionary game theory (EGT). The project has two parts: Part 1 measures how aggressively teams press in the opponent's half using event data from four European leagues, and tests whether the home/away asymmetry matches what the Hawk-Dove ownership game predicts. Part 2 takes a complementary angle using SkillCorner tracking data from the Australian A-League: instead of asking *how often* teams press, it asks what makes a pressing attempt *succeed* and whether home teams employ more often successful pressing strategies than away teams. This second part involves training ML and deep learning models on the full spatial configuration of all 22 players.
+An investigation of territorial behavior and pressing aggression in football (soccer), grounded in evolutionary game theory (EGT). The project has two parts: Part 1 measures how aggressively teams press in the opponent's half using event data from four European leagues, and tests whether the home/away asymmetry matches what the Hawk-Dove ownership game predicts. Part 2 takes a complementary angle using SkillCorner tracking data from the Australian A-League: instead of asking *how often* teams press, it asks what spatial ingredients make a pressing attempt *succeed* and whether home teams press differently from away teams. This second part involves training ML and deep learning models on the full spatial configuration of all 22 players.
 
 ---
 
@@ -103,23 +103,22 @@ The notebook(s) in `deep_learning/` require a separate environment; see Part 2 b
 
 ## Motivation
 
-Part 1 measured one dimension of pressing aggression: how often teams contest the ball in the opponent's half. Part 2 addresses the other dimension: how hard they contest, and whether it pays off. Does pressing more aggressively actually lead to regaining the ball? And does it pay off differently for home and away teams?
+Part 1 measured one dimension of pressing aggression: how often teams contest the ball in the opponent's half. Part 2 addresses the other dimension: how hard they contest, and whether it pays off. Does pressing more aggressively actually lead to winning the ball back? And does it pay off differently for home and away teams?
 
-Using SkillCorner's open tracking data (A-League 2024/25, 20 matches), this part extracts pressing chains and trains models to predict their outcome (ball regain vs. disruption only) from the spatial snapshot of all 22 players at the last frame of each pressing chain.
+Using SkillCorner's open tracking data (A-League 2024/25, 20 matches), this part extracts 1,567 pressing chains and trains models to predict their outcome from the spatial snapshot of all 22 players at the end of each chain. A press is classified as successful if it produces any interruption to the opponent's possession (regain or disruption) and as a failure if the opponent keeps the ball without interruption, using SkillCorner's native labels with no inference.
 
 ## Approach
 
 Two modeling layers, both working from the raw (x, y) coordinates plus velocities of every player on the pitch:
 
-1. **Logistic regression on hand-crafted features.** Closing speed of the nearest pressing player, numerical superiority around the ball, distance to the goal line, and home/away status. Interpretable coefficients and partial dependence plots let us ask which tactical ingredients matter most.
-2. **DeepSets.** A permutation-invariant deep learning architecture (phi network per player, sum pooling, rho classifier) that takes the full 22-player configuration as input, with no hand-crafted features. Tests whether the raw spatial geometry carries predictive signal beyond what the logistic regression captures.
+1. **Logistic regression on hand-crafted features.** Closing speed of the three nearest pressers, numerical superiority around the ball, distance to the opponent's goal, distance to the sideline, and home/away status. Interpretable coefficients and partial dependence plots let us ask which tactical ingredients matter most. All cross-validation is grouped by match (StratifiedGroupKFold), and inference uses cluster-robust standard errors.
+2. **DeepSets.** A permutation-invariant deep learning architecture (phi network per player, sum pooling, rho classifier) that takes the full 22-player configuration as input, with no hand-crafted features. Epoch selection uses an inner validation set (grouped by match), never the test fold. Tests whether the raw spatial geometry carries predictive signal beyond what the logistic regression captures.
 
 ## Key findings
 
-- **Both dimensions of pressing aggressiveness increase the probability of regain.** Higher closing speed (contesting harder) and greater numerical superiority near the ball (contesting with more players) both raise the probability of regaining possession, with numerical superiority showing the stronger effect.
-- **Home teams gain a pressing advantage that is not explained by pressing style.** Home pressing succeeds more often than away pressing (42.8% vs 37.4%, p=0.046), yet home and away teams show no significant difference in closing speed or numerical commitment. The advantage appears to operate through the opponent's response rather than through the pressing team's behavior.
-- **The DeepSets model matches logistic regression performance** (CV AUC 0.66 vs 0.62), suggesting that the hand-crafted features already capture the main spatial signal. A temporal extension (Conv1D over five keyframes) does not improve on the snapshot model, likely because more training data is needed before extra parameters help.
-- **The home advantage in pressing connects back to the Bourgeois framework.** Partial dependence analysis shows the home edge is additive: home teams benefit from a flat probability bonus regardless of how they press, consistent with a psychological or crowd-driven effect on the defending team rather than a tactical difference.
+- **Four spatial features predict pressing success.** Distance to the opponent's goal is the strongest predictor (OR = 0.62, p < 0.001): pressing higher up the pitch substantially increases success, with 52% success in the opponent's third vs 31% in the middle third. Numerical superiority (OR = 1.24, p = 0.001), closing speed (OR = 1.19, p = 0.001), and proximity to the sideline (OR = 0.88, p = 0.012) also contribute.
+- **No home pressing advantage in this dataset.** Home teams produce interruptions at 41.0% vs 37.9% for away teams, but this difference is not statistically significant (clustered p = 0.45, bootstrap 95% CI [-5.4%, +10.6%]). A matched-pair Wilcoxon test on pressing style confirms that home and away teams press with indistinguishable intensity (closing speed p = 0.20, numerical superiority p = 0.60). Unlike Part 1's strong Bourgeois signal from European event data, the A-League tracking data shows no home/away asymmetry in pressing, either in outcomes or in tactics.
+- **DeepSets matches but does not beat logistic regression** (CV AUC 0.618 vs 0.630), confirming that the hand-crafted features already capture the main spatial signal in this dataset.
 
 ## Data
 
@@ -129,7 +128,7 @@ SkillCorner's data is subject to its own [terms of use](https://github.com/Skill
 
 ## Notebook
 
-**[`deep_learning/MLpressing.ipynb`](deep_learning/MLpressing.ipynb)** contains the full analysis: data extraction, feature engineering, logistic regression, DeepSets, temporal modeling, and the interpretation section connecting the results back to Part 1's Bourgeois framework.
+**[`deep_learning/MLpressing_v2.ipynb`](deep_learning/MLpressing_v2.ipynb)** contains the full analysis: data extraction, feature engineering, logistic regression, DeepSets, home/away comparison, and pitch-zone breakdowns.
 
 ## Reproducing this analysis
 
