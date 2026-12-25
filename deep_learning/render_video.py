@@ -1,7 +1,6 @@
 """Render a 3-clip pressing video for LinkedIn."""
 
 import json
-import pickle
 import subprocess
 import urllib.request
 
@@ -10,6 +9,7 @@ matplotlib.use("Agg")
 import matplotlib.font_manager as fm
 import matplotlib.pyplot as plt
 import numpy as np
+import pandas as pd
 
 import os as _os
 _SCRIPT_DIR = _os.path.dirname(_os.path.abspath(__file__))
@@ -69,9 +69,10 @@ FINAL_DIR = _SCRIPT_DIR
 
 # ---------- Load data ----------
 DATA_DIR = _SCRIPT_DIR
+META_PATH = f"{DATA_DIR}/data/skillcorner/pressing_configs_v3.parquet"
 
-with open(f"{DATA_DIR}/data/skillcorner/pressing_configs.pkl", "rb") as f:
-    configs = pickle.load(f)
+meta_df = pd.read_parquet(META_PATH)
+configs = meta_df.to_dict("records")
 
 REPO_RAW = "https://raw.githubusercontent.com/SkillCorner/opendata/master"
 matches = json.loads(urllib.request.urlopen(f"{REPO_RAW}/data/matches.json").read())
