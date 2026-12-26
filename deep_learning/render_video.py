@@ -28,7 +28,7 @@ from mplsoccer.soccer.markers import football_hexagon_marker, football_pentagon_
 CLIPS = [
     {"chain": 701, "subtitle": "Successful pressing sequence: clean recovery",            "extra_s": 5},
     {"chain": 495, "subtitle": "Successful pressing sequence: throw-in obtained",       "extra_s": 7},
-    {"chain": 379, "subtitle": "Failed pressing sequence: holding team keeps the ball", "extra_s": 7},
+    {"chain": 377, "subtitle": "Failed pressing sequence: no interruption recorded",    "extra_s": 7},
 ]
 
 FPS_TRACK = 10

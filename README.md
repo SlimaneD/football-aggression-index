@@ -103,9 +103,9 @@ The notebook(s) in `deep_learning/` require a separate environment; see Part 2 b
 
 ## Motivation
 
-Part 1 measured one dimension of pressing aggression: how often teams contest the ball in the opponent's half. Part 2 addresses the other dimension: how hard they contest, and whether it pays off. Does pressing more aggressively actually lead to winning the ball back? And does it pay off differently for home and away teams?
+Part 1 measured one dimension of pressing aggression: how often teams contest the ball in the opponent's half. Part 2 addresses the other dimension: how hard they contest, and whether it pays off. Does pressing more aggressively actually lead to disrupting the opponent's possession? And does it pay off differently for home and away teams?
 
-Using SkillCorner's open tracking data (A-League 2024/25, 20 matches), this part extracts 1,567 pressing chains and trains models to predict their outcome from the spatial snapshot of all 22 players at the end of each chain. A press is classified as successful if it produces any interruption to the opponent's possession (regain or disruption) and as a failure if the opponent keeps the ball without interruption, using SkillCorner's native labels with no inference.
+Using SkillCorner's open tracking data (A-League 2024/25, 20 matches), this part extracts 1,567 pressing chains and trains models to predict their outcome from the spatial snapshot of all 22 players at the end of each chain. A press is classified as successful if it produces any interruption to the opponent's possession (regain or disruption) and as a failure if no regain or disruption was recorded by SkillCorner, using native labels with no inference.
 
 ## Approach
 
@@ -116,9 +116,9 @@ Two modeling layers, both working from the raw (x, y) coordinates plus velocitie
 
 ## Key findings
 
-- **Four spatial features predict pressing success.** Distance to the opponent's goal is the strongest predictor (OR = 0.62, p < 0.001): pressing higher up the pitch substantially increases success, with 52% success in the opponent's third vs 31% in the middle third. Numerical superiority (OR = 1.24, p = 0.001), closing speed (OR = 1.19, p = 0.001), and proximity to the sideline (OR = 0.88, p = 0.012) also contribute.
-- **No home pressing advantage in this dataset.** Home teams produce interruptions at 41.0% vs 37.9% for away teams, but this difference is not statistically significant (clustered p = 0.45, bootstrap 95% CI [-5.4%, +10.6%]). A matched-pair Wilcoxon test on pressing style confirms that home and away teams press with indistinguishable intensity (closing speed p = 0.20, numerical superiority p = 0.60). Unlike Part 1's strong Bourgeois signal from European event data, the A-League tracking data shows no home/away asymmetry in pressing, either in outcomes or in tactics.
-- **DeepSets matches but does not beat logistic regression** (CV AUC 0.618 vs 0.630), confirming that the hand-crafted features already capture the main spatial signal in this dataset.
+- **Four spatial features predict pressing success.** Distance to the opponent's goal is the strongest predictor (OR = 0.62, p < 0.001): pressing higher up the pitch substantially increases success, with 52% success in the opponent's third vs 32% across the rest of the pitch. Numerical superiority (OR = 1.24, p = 0.001), closing speed (OR = 1.19, p = 0.001), and proximity to the sideline (OR = 0.88, p = 0.012) also contribute.
+- **No evidence of a home pressing advantage in this dataset.** Home teams produce interruptions at 41.0% vs 37.9% for away teams, but this difference is not statistically significant (clustered p = 0.45, bootstrap 95% CI [-5.4%, +10.6%]). A matched-pair Wilcoxon test on pressing style finds no evidence of a difference in pressing intensity (closing speed p = 0.20, numerical superiority p = 0.60), though the confidence interval is wide enough that a meaningful effect cannot be ruled out. Unlike Part 1's strong Bourgeois signal from European event data, the A-League tracking data shows no detectable home/away asymmetry in pressing, either in outcomes or in tactics.
+- **DeepSets matches but does not beat logistic regression** (CV AUC 0.630 vs 0.630). The full 22-player configuration does not add predictive signal beyond the hand-crafted features in this dataset, though this may reflect the limited sample size rather than an absence of spatial information.
 
 ## Data
 
@@ -141,7 +141,7 @@ conda activate football-dl
 
 SkillCorner tracking data is downloaded automatically on first run via kloppy.
 
-`render_video.py` generates the pressing animation video (three example pressing chains with team colors and velocity arrows) used for the LinkedIn post accompanying this project.
+`render_video.py` generates the pressing animation video (three example pressing chains with team colors and velocity arrows) used for the LinkedIn post accompanying this project. It requires the cached Parquet file produced by the notebook, so run the notebook first.
 
 ---
 
