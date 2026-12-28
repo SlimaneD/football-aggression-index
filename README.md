@@ -44,12 +44,12 @@ Both StatsBomb's and Metrica Sports' data remain subject to their own respective
 
 ## Aggression score: definition
 
-The raw aggression score is a single metric, **forward press rate**: the number of defensive-action *attempts* (pressures, tackles, interceptions, and fouls committed, regardless of outcome) a team makes while the ball is in the opponent's half, per opponent possession.
+The raw aggression score is a single metric, **forward press rate**: the number of defensive-action *attempts* (pressures, tackles, interceptions, and fouls committed, regardless of outcome) a team makes while the ball is in the opponent's half, per opponent possession in that half.
 
 Computed per team, per match, from event data. Two design choices matter:
 
 - **Attempts, not successes.** Whether a tackle succeeds reflects player skill; whether a team attempts it reflects strategy. Counting only successful regains would conflate style with quality, exactly the confound this project exists to avoid (see the Barcelona case study below).
-- **Zone-restricted to the opponent's half.** A team that only engages once the ball reaches its own third scores near zero here, no matter how efficient it is once the ball arrives deep. This is what ties the score to territory in the EGT sense, rather than to generic defensive workrate.
+- **Zone-restricted to the opponent's half.** Both numerator (defensive actions) and denominator (opponent possessions) are restricted to the opponent's own half, so the rate measures territorial commitment in a single well-defined zone. A team that only engages once the ball reaches its own third scores near zero here, no matter how efficient it is once the ball arrives deep. This is what ties the score to territory in the EGT sense, rather than to generic defensive workrate.
 
 Forward press rate is deliberately a single, directly interpretable rate rather than a composite blending several metrics (PPDA, pressures per possession, counterpressing rate, a defensive-line proxy, fouls in the middle/attacking third) via z-scoring and averaging. A z-scored composite of heterogeneous, correlated metrics gives a number with no direct interpretation, and not every candidate component is zone-restricted to the opponent's half (pressures per possession, for instance, isn't), so folding them in would dilute the territorial signal the score is built to capture.
 
